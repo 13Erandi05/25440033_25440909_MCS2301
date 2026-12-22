@@ -1,44 +1,63 @@
 (* MiniLang EBNF Grammar *)
 (* Variant: d1 = 3, d2 = 9 *)
+(* Exponentiation is left-associative *)
+(* XOR precedence: between OR and AND *)
+(* Comparisons are non-associative *)
 
-Program       = Expression ;
+Program = Expression ;
 
-Expression    = LetExpression | IfExpression | OrExpression ;
+Expression = LetExpression | IfExpression | OrExpression ;
 
-LetExpression = "let" , Identifier , "=" , Expression ,
-                "in" , Expression | "let" ,
-                "fun" , Identifier ,
-                "(" , Identifier , ")" , "=" , Expression , "in" , Expression ;
+LetExpression =
+      "let" , "fun" , Identifier ,
+      "(" , Identifier , ")" , "=" ,
+      Expression , "in" , Expression | "let" , 
+      Identifier , "=" ,
+      Expression , "in" , Expression ;
 
-IfExpression  = "if" , Expression , "then" ,
-                Expression , "else" , Expression | OrExpression ;
+IfExpression =
+      "if" , Expression , "then" ,
+      Expression , "else" , Expression ;
 
-OrExpression  = XorExpression , { "or" , XorExpression } ;
+OrExpression =
+      XorExpression , { "or" , XorExpression } ;
 
-XorExpression = AndExpression , { "xor" , AndExpression } ;
+XorExpression =
+      AndExpression , { "xor" , AndExpression } ;
 
-AndExpression = NotExpression , { "and" , NotExpression } ;
+AndExpression =
+      NotExpression , { "and" , NotExpression } ;
 
-NotExpression = "not" , NotExpression | ComparisonExpression ;
+NotExpression =
+      "not" , NotExpression | ComparisonExpression ;
 
-ComparisonExpression = AdditiveExpression , [ ComparisonOperator , AdditiveExpression ] ;
+ComparisonExpression =
+      AdditiveExpression , [ ComparisonOperator , AdditiveExpression ] ;
 
-ComparisonOperator = "<" | "<=" | "==" | "!=" ;
+ComparisonOperator =
+      "<" | "<=" | "==" | "!=" ;
 
-AdditiveExpression = MultiplicativeExpression , { ("+" | "-") , MultiplicativeExpression } ;
+AdditiveExpression =
+      MultiplicativeExpression , { ("+" | "-") , MultiplicativeExpression } ;
 
-MultiplicativeExpression = PowerExpression , { ("*" | "/") , PowerExpression } ;
+MultiplicativeExpression =
+      PowerExpression , { ("*" | "/") , PowerExpression } ;
 
-PowerExpression = PrimaryExpression , { "^" , PrimaryExpression } ;
+PowerExpression =
+      PrimaryExpression , { "^" , PrimaryExpression } ;
 
-PrimaryExpression = Integer | Boolean | Identifier , [ "(" , Expression , ")" ] | "(" , Expression , ")" ;
+PrimaryExpression =
+      Integer
+    | Boolean
+    | Identifier , [ "(" , Expression , ")" ]
+    | "(" , Expression , ")" ;
 
-Boolean       = "true" | "false" ;
+Boolean = "true" | "false" ;
 
-Identifier    = Letter , { Letter | Digit | "_" } ;
+Identifier = Letter , { Letter | Digit | "_" } ;
 
-Integer       = Digit , { Digit } ;
+Integer = Digit , { Digit } ;
 
-Letter        = "A"…"Z" | "a"…"z" ;
+Letter = "A"…"Z" | "a"…"z" ;
 
-Digit         = "0"…"9" ;
+Digit = "0"…"9" ;
