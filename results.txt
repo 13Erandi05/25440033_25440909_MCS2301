@@ -1,0 +1,407 @@
+=== tests\public\01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests\public\02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests\public\03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests\public\04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\04_type_error.ml
+TYPE ERROR: if branches must have the same type, found int and bool
+[PASS] expected: TYPE ERROR
+
+=== tests\public\05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+=== tests\public\06_variant_xor.ml
+# expect ast: (or true (xor false (and true false)))
+true or false xor true and false
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\06_variant_xor.ml
+(or true (xor false (and true false)))
+[PASS] expected: (or true (xor false (and true false)))
+
+=== tests\public\07_variant_comparisons.ml
+# expect ast: (and (<= (+ 1 2) 3) (!= 4 5))
+1 + 2 <= 3 and 4 != 5
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\07_variant_comparisons.ml
+(and (<= (+ 1 2) 3) (!= 4 5))
+[PASS] expected: (and (<= (+ 1 2) 3) (!= 4 5))
+
+=== tests\public\08_power_left_assoc.ml
+# expect ast: (- (- (^ (^ 2 3) 2) 4) (* 1 3))
+2 ^ 3 ^ 2 - 4 - 1 * 3
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\08_power_left_assoc.ml
+(- (- (^ (^ 2 3) 2) 4) (* 1 3))
+[PASS] expected: (- (- (^ (^ 2 3) 2) 4) (* 1 3))
+
+=== tests\public\09_chained_comparison_error.ml
+# expect ast: PARSE ERROR
+1 < 2 <= 3
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\09_chained_comparison_error.ml
+PARSE ERROR at 2:7: expected parenthesised expression (comparisons are non-associative)
+[PASS] expected: PARSE ERROR
+
+=== tests\public\10_missing_parenthesis.ml
+# expect ast: PARSE ERROR
+(1 + 2 * 3
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\10_missing_parenthesis.ml
+PARSE ERROR at 3:1: expected )
+[PASS] expected: PARSE ERROR
+
+=== tests\public\11_undeclared_variable.ml
+# expect ast: (+ missing 1)
+# expect check: TYPE ERROR
+missing + 1
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\11_undeclared_variable.ml
+(+ missing 1)
+[PASS] expected: (+ missing 1)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\11_undeclared_variable.ml
+TYPE ERROR: undeclared variable 'missing'
+[PASS] expected: TYPE ERROR
+
+=== tests\public\12_boolean_function_argument.ml
+# expect ast: (fun double n (* n 2) (call double true))
+# expect check: TYPE ERROR
+let fun double(n) = n * 2 in double(true)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\12_boolean_function_argument.ml
+(fun double n (* n 2) (call double true))
+[PASS] expected: (fun double n (* n 2) (call double true))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\12_boolean_function_argument.ml
+TYPE ERROR: argument to function 'double': expected int, found bool
+[PASS] expected: TYPE ERROR
+
+=== tests\public\13_valid_xor_comparison.ml
+# expect ast: (if (xor (<= 2 3) (!= 4 5)) 10 20)
+# expect check: OK
+if 2 <= 3 xor 4 != 5 then 10 else 20
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\13_valid_xor_comparison.ml
+(if (xor (<= 2 3) (!= 4 5)) 10 20)
+[PASS] expected: (if (xor (<= 2 3) (!= 4 5)) 10 20)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\13_valid_xor_comparison.ml
+OK
+[PASS] expected: OK
+
+=== tests\public\14_boolean_equality_error.ml
+# Verify that == rejects boolean operands
+# expect ast: (== true false)
+# expect check: TYPE ERROR
+true == false
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\14_boolean_equality_error.ml
+(== true false)
+[PASS] expected: (== true false)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\14_boolean_equality_error.ml
+TYPE ERROR: left operand of '==': expected int, found bool
+[PASS] expected: TYPE ERROR
+
+=== tests\public\15_integer_equality.ml
+# Verify that == accepts integer operands
+# expect ast: (== 10 10)
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+10 == 10
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\15_integer_equality.ml
+(== 10 10)
+[PASS] expected: (== 10 10)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\15_integer_equality.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\15_integer_equality.ml --scope=static
+true
+[PASS] expected: true
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\15_integer_equality.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests\public\16_boolean_inequality.ml
+# Verify that != accepts boolean operands
+# expect ast: (!= true false)
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+true != false
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\16_boolean_inequality.ml
+(!= true false)
+[PASS] expected: (!= true false)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\16_boolean_inequality.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\16_boolean_inequality.ml --scope=static
+true
+[PASS] expected: true
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\16_boolean_inequality.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests\public\17_mixed_inequality_error.ml
+# Verify that != rejects operands of different types
+# expect ast: (!= 10 true)
+# expect check: TYPE ERROR
+10 != true
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\17_mixed_inequality_error.ml
+(!= 10 true)
+[PASS] expected: (!= 10 true)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\17_mixed_inequality_error.ml
+TYPE ERROR: operands of '!=' must be two integers or two booleans
+[PASS] expected: TYPE ERROR
+
+=== tests\public\18_static_dynamic_scope.ml
+# Verify variable resolution under static and dynamic scoping
+# expect ast: (let x 10 (fun add n (+ n x) (let x 20 (call add 5))))
+# expect check: OK
+# expect static: 15
+# expect dynamic: 25
+let x = 10 in
+let fun add(n) = n + x in
+let x = 20 in
+add(5)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\18_static_dynamic_scope.ml
+(let x 10 (fun add n (+ n x) (let x 20 (call add 5))))
+[PASS] expected: (let x 10 (fun add n (+ n x) (let x 20 (call add 5))))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\18_static_dynamic_scope.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\18_static_dynamic_scope.ml --scope=static
+15
+[PASS] expected: 15
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\18_static_dynamic_scope.ml --scope=dynamic
+25
+[PASS] expected: 25
+
+=== tests\public\19_integer_division_toward_zero.ml
+# Verify integer division truncates toward zero
+# expect ast: (/ (- 0 7) 2)
+# expect check: OK
+# expect static: -3
+# expect dynamic: -3
+(0 - 7) / 2
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\19_integer_division_toward_zero.ml
+(/ (- 0 7) 2)
+[PASS] expected: (/ (- 0 7) 2)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\19_integer_division_toward_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\19_integer_division_toward_zero.ml --scope=static
+-3
+[PASS] expected: -3
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\19_integer_division_toward_zero.ml --scope=dynamic
+-3
+[PASS] expected: -3
+
+=== tests\public\20_negative_exponent_error.ml
+# Verify negative exponent runtime error
+# expect ast: (^ 2 (- 0 3))
+# expect check: OK
+# expect static: RUNTIME ERROR
+# expect dynamic: RUNTIME ERROR
+2 ^ (0 - 3)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\20_negative_exponent_error.ml
+(^ 2 (- 0 3))
+[PASS] expected: (^ 2 (- 0 3))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\20_negative_exponent_error.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\20_negative_exponent_error.ml --scope=static
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\20_negative_exponent_error.ml --scope=dynamic
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR
+
+=== tests\public\21_division_by_zero_error.ml
+# Verify division by zero runtime error
+# expect ast: (/ 10 0)
+# expect check: OK
+# expect static: RUNTIME ERROR
+# expect dynamic: RUNTIME ERROR
+10 / 0
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\21_division_by_zero_error.ml
+(/ 10 0)
+[PASS] expected: (/ 10 0)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\21_division_by_zero_error.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\21_division_by_zero_error.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\21_division_by_zero_error.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+=== tests\public\22_boolean_xor.ml
+# Verify XOR with equal boolean operands
+# expect ast: (xor true true)
+# expect check: OK
+# expect static: false
+# expect dynamic: false
+true xor true
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\22_boolean_xor.ml
+(xor true true)
+[PASS] expected: (xor true true)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\22_boolean_xor.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\22_boolean_xor.ml --scope=static
+false
+[PASS] expected: false
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\22_boolean_xor.ml --scope=dynamic
+false
+[PASS] expected: false
+
+=== tests\public\23_nested_function_scoping.ml
+# Verify scoping behaviour with nested function calls
+# expect ast: (let x 2 (fun multiply n (* n x) (fun calculate x (call multiply 5) (call calculate 10))))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 50
+let x = 2 in
+let fun multiply(n) = n * x in
+let fun calculate(x) = multiply(5) in
+calculate(10)
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py ast tests\public\23_nested_function_scoping.ml
+(let x 2 (fun multiply n (* n x) (fun calculate x (call multiply 5) (call calculate 10))))
+[PASS] expected: (let x 2 (fun multiply n (* n x) (fun calculate x (call multiply 5) (call calculate 10))))
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py check tests\public\23_nested_function_scoping.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\23_nested_function_scoping.ml --scope=static
+10
+[PASS] expected: 10
+
+$ C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe minilang.py run tests\public\23_nested_function_scoping.ml --scope=dynamic
+50
+[PASS] expected: 50
+
+62/62 passed
